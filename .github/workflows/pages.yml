@@ -1,0 +1,47 @@
+# Publica Escaque como página web en GitHub Pages (https://davguer.github.io/Escaque/).
+# Requisito único: Settings → Pages → Source = «GitHub Actions».
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Comprobar el motor
+        run: |
+          cd engine
+          echo "1c8265e52fdaef797684b4979b42c5dcfe0350df3e11a87e48e4ec5f86e0ca5c  stockfish-17.1-lite-single-03e3232.js" > SHA256SUMS
+          echo "7ca31bedd166148931a1cc84dbd8dd9cf001744e9994caf23a3c6ff4988d7086  stockfish-17.1-lite-single-03e3232.wasm" >> SHA256SUMS
+          echo "3651fc70f951d14fdc90f7497941ab62d59c9e70b967a451a69f92b3a3f377f0  stockfish-17.1-asm-341ff22.js" >> SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Build
+        run: bun scripts/build-app.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

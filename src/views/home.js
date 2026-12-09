@@ -9,6 +9,7 @@ import { recommendedBot } from './play.js'
 import { TAG_ES, openCoachChat, aiEnabled, COACH_NAME } from './coach.js'
 import { nextLesson, LESSONS, STEPS } from '../content/lessons.js'
 import { ICONS } from '../ui/icons.js'
+import { inClaude } from '../core/caps.js'
 import { TIME_CONTROLS } from '../logic/session.js'
 import { runPlacement, placementResult, applyPlacement } from './placement.js'
 import { SELF_REASONS, SELF_TIPS } from '../logic/selfreview.js'
@@ -431,7 +432,7 @@ function renderOnboarding(view) {
   card.appendChild(
     h(
       'p.muted',
-      'La app funciona así: juegas contra bots que se adaptan a tu Elo, revisas cada partida jugada a jugada y entrenas con problemas y lecciones. Todo se guarda en tu cuenta de Claude, solo para ti.',
+      'La app funciona así: juegas contra bots que se adaptan a tu Elo, revisas cada partida jugada a jugada y entrenas con problemas y lecciones. ' + (inClaude ? 'Todo se guarda en tu cuenta de Claude, solo para ti.' : 'Todo se guarda en este navegador, solo para ti.'),
     ),
   )
   const basics = (onboarded) => {

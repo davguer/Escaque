@@ -2,7 +2,8 @@
 
 Escaque es la app de ajedrez personal de David (estilo chess.com, solo contra bots): partidas contra
 bots por Elo, revisión con Stockfish, táctica, lecciones, prácticas, aperturas con guías y entrenador,
-coach. Está publicada como artifact de claude.ai y la app ya funciona: **no se reescribe, se mejora**.
+coach. Está publicada como página web en GitHub Pages (https://davguer.github.io/Escaque/, se despliega sola al
+fusionar en `main`) y como artifact de claude.ai. La app ya funciona: **no se reescribe, se mejora**.
 
 - Artifact: https://claude.ai/artifact/E3nRrLSDZBM9TY7VQ8YAU4 (slug `69aa4951-a89f-4fd5-9d1b-13b520bac50d`, privado).
 - Historia, decisiones y comandos: `PROGRESO.md` (léelo antes de un cambio grande y añade una entrada al terminar).
@@ -23,14 +24,15 @@ coach. Está publicada como artifact de claude.ai y la app ya funciona: **no se 
 
 ## Construir y probar
 - Build: `bun scripts/build-app.mjs` → `dist/index.html` (página), `dist/publish/index.html` (la página como documento
-  completo, la que se publica), `dist/local.html` (para tests), `dist/engine`, `dist/data`.
+  completo, la que se publica), `dist/local.html` (para tests), `dist/web/` (la web de GitHub Pages, con engine/ y data/), `dist/engine`, `dist/data`.
   Si no hay bun: `npm i -g bun`.
 - Tests (Playwright con Chromium; `tests/pw.cjs` lo busca en el proyecto, en `npm root -g` o en `$PLAYWRIGHT`):
   `node tests/e2e-game.cjs`, `node tests/e2e-mate.cjs [local|db|dbhang]`, `node tests/e2e-drag.cjs`,
   `node tests/e2e-fullscreen.cjs`, `node tests/e2e-flows.cjs [puzzles|lessons|openings|guides|analysis|placement|home|vision|practice d-…]`,
   `node tests/e2e-screens.cjs`, `node tests/validate-repertoire.mjs`, `node tests/check-repertoire-engine.mjs [id] [prof]`,
   `node tests/validate-lessons.mjs`, `node tests/validate-drills.mjs`, `node tests/validate-heisman.mjs [--fast]`,
-  `node tests/e2e-book.cjs [h-…] [movil]` (ejercicios del libro de Heisman en Prácticas). Las capturas van a `shots/`.
+  `node tests/e2e-book.cjs [h-…] [movil]` (ejercicios del libro de Heisman en Prácticas),
+  `node tests/e2e-web.cjs [url]` (la web fuera de claude.ai, local bajo /Escaque/ o la publicada). Las capturas van a `shots/`.
 - Antes de publicar: build + los tests que toquen lo cambiado + `e2e-screens` (revisa que no haya desbordes en móvil).
 
 ## Motor (engine/)
@@ -49,6 +51,12 @@ La app usa capacidades del artifact con `await window.claude.use(nombre)` (todas
 Nunca mutes datos que vengan de la base de datos sin clonarlos.
 
 ## Publicar una versión
+Web (GitHub Pages): basta con fusionar en `main`; `.github/workflows/pages.yml` construye y despliega `dist/web`.
+Después comprueba la web con `node tests/e2e-web.cjs https://davguer.github.io/Escaque/`. Fuera de claude.ai no hay
+`window.claude`: el progreso va en localStorage, el coach usa la FAQ offline y las descargas son enlaces normales
+(`inClaude` en `src/core/caps.js`).
+
+Artifact de claude.ai:
 Con las herramientas de artifacts de claude.ai (si la sesión las tiene): publicar desde archivos al slug de arriba,
 en modo parche, con `index.html` ← `dist/publish/index.html` y `src-backup/escaque-src.txt` ← `dist/src-backup/escaque-src.txt`
 (genera la copia con `node scripts/make-backup.mjs`). Los demás archivos (engine/, data/) se conservan; súbelos solo si
