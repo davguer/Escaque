@@ -36,6 +36,7 @@ export function defaultProfile() {
     stats: { w: 0, d: 0, l: 0, tags: {}, cls: {}, openings: {}, analyzed: 0, selfReasons: {}, selfReview: { n: 0, hit: 0 } },
     placement: null,
     drills: {},
+    book: {},
     achievements: {},
     streak: { cur: 0, best: 0, last: null },
     daily: { date: null, puzzles: 0, game: false, review: false, lesson: false, practice: false },

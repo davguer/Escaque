@@ -9,11 +9,16 @@ import { lessonById } from '../content/lessons.js'
 import { engineGame, GOAL_TEXT } from '../logic/vsengine.js'
 import { btn, coachAvatar, miniBoard, starsNode, progressBar } from '../ui/components.js'
 import { ICONS } from '../ui/icons.js'
+import { bookSection, mountBook } from './book.js'
 
 const LEVEL_TXT = ['', 'Básica', 'Intermedia', 'Reto']
 
 export function mount(root, params = {}) {
   if (params.vision) return mountVision(root, params.vision)
+  if (params.book) {
+    const r = mountBook(root, params.book)
+    if (r) return r
+  }
   if (params.drill && drillById(params.drill)) return mountDrill(root, drillById(params.drill))
   return mountList(root)
 }
@@ -71,6 +76,8 @@ function mountList(root) {
     ),
   )
   view.appendChild(vsec)
+  // exercises from Heisman's Everyone's 2nd Chess Book (cap. 2)
+  view.appendChild(bookSection())
   const res = store.profile.drills || {}
   for (const g of DRILL_GROUPS) {
     const ds = DRILLS.filter((d) => d.group === g.id)
