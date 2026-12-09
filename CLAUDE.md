@@ -29,7 +29,8 @@ coach. Está publicada como artifact de claude.ai y la app ya funciona: **no se 
   `node tests/e2e-game.cjs`, `node tests/e2e-mate.cjs [local|db|dbhang]`, `node tests/e2e-drag.cjs`,
   `node tests/e2e-fullscreen.cjs`, `node tests/e2e-flows.cjs [puzzles|lessons|openings|guides|analysis|placement|home|vision|practice d-…]`,
   `node tests/e2e-screens.cjs`, `node tests/validate-repertoire.mjs`, `node tests/check-repertoire-engine.mjs [id] [prof]`,
-  `node tests/validate-lessons.mjs`, `node tests/validate-drills.mjs`. Las capturas van a `shots/`.
+  `node tests/validate-lessons.mjs`, `node tests/validate-drills.mjs`, `node tests/validate-heisman.mjs [--fast]`,
+  `node tests/e2e-book.cjs [h-…] [movil]` (ejercicios del libro de Heisman en Prácticas). Las capturas van a `shots/`.
 - Antes de publicar: build + los tests que toquen lo cambiado + `e2e-screens` (revisa que no haya desbordes en móvil).
 
 ## Motor (engine/)
