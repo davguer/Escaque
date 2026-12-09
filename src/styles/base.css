@@ -1,0 +1,214 @@
+/* Escaque — ink & brass: scoresheet ink on paper by day, tournament hall by night.
+   Layout: left rail navigation, the board as the stage, a coach/scoresheet panel on the right. */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --surface-2: #e4e9ee;
+  --surface-3: #d8dfe6;
+  --line: #cfd7df;
+  --fg: #182430;
+  --fg-2: #46535f;
+  --fg-3: #6f7c88;
+  --accent: #b4832a;
+  --accent-strong: #946a1c;
+  --accent-ink: #1b1306;
+  --accent-soft: #f3e5c6;
+  --ink: #2b5b8a;
+  --ok: #3f8a4a;
+  --warn: #b7791f;
+  --danger: #c0392b;
+  --shadow: 0 1px 2px rgba(24, 36, 48, 0.08), 0 6px 18px rgba(24, 36, 48, 0.06);
+  --c-brilliant: #1aa69a;
+  --c-great: #4f7fcf;
+  --c-best: #5f9e3b;
+  --c-excellent: #78ad4d;
+  --c-good: #8a9f6c;
+  --c-book: #a1805b;
+  --c-forced: #8b939b;
+  --c-inaccuracy: #d9a22b;
+  --c-mistake: #e07b2e;
+  --c-miss: #d4566e;
+  --c-blunder: #cf3d3d;
+  --arrow-best: #3f8f4c;
+  --arrow-user: #d38a1f;
+  --arrow-red: #c93a3a;
+  --arrow-blue: #2f6db3;
+  --arrow-yellow: #c9a31a;
+  --hl-default: rgba(212, 166, 74, 0.55);
+  --eval-white: #f4f1ea;
+  --eval-black: #2a2f35;
+  --font-display: 'Zilla Slab', 'Rockwell', 'Georgia', serif;
+  --font-body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.25rem;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --rail: 214px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #111a23;
+    --surface: #18222d;
+    --surface-2: #202c39;
+    --surface-3: #2a3746;
+    --line: #2f3c4a;
+    --fg: #e6ebf0;
+    --fg-2: #a9b4bf;
+    --fg-3: #7d8996;
+    --accent: #d7a94c;
+    --accent-strong: #e8bd63;
+    --accent-ink: #1b1306;
+    --accent-soft: #3a3020;
+    --ink: #8db3da;
+    --ok: #6cbf76;
+    --warn: #e0a94a;
+    --danger: #ef6f62;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --c-brilliant: #2fc4b6;
+    --c-great: #6e9be6;
+    --c-best: #7ab955;
+    --c-excellent: #8fc464;
+    --c-good: #a0b386;
+    --c-book: #b99773;
+    --c-forced: #9aa2aa;
+    --c-inaccuracy: #e8b53e;
+    --c-mistake: #ee8f45;
+    --c-miss: #e66f86;
+    --c-blunder: #ec5a5a;
+    --eval-white: #e9e6df;
+    --eval-black: #0d1116;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #111a23;
+  --surface: #18222d;
+  --surface-2: #202c39;
+  --surface-3: #2a3746;
+  --line: #2f3c4a;
+  --fg: #e6ebf0;
+  --fg-2: #a9b4bf;
+  --fg-3: #7d8996;
+  --accent: #d7a94c;
+  --accent-strong: #e8bd63;
+  --accent-ink: #1b1306;
+  --accent-soft: #3a3020;
+  --ink: #8db3da;
+  --ok: #6cbf76;
+  --warn: #e0a94a;
+  --danger: #ef6f62;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --c-brilliant: #2fc4b6;
+  --c-great: #6e9be6;
+  --c-best: #7ab955;
+  --c-excellent: #8fc464;
+  --c-good: #a0b386;
+  --c-book: #b99773;
+  --c-forced: #9aa2aa;
+  --c-inaccuracy: #e8b53e;
+  --c-mistake: #ee8f45;
+  --c-miss: #e66f86;
+  --c-blunder: #ec5a5a;
+  --eval-white: #e9e6df;
+  --eval-black: #0d1116;
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0;
+  text-wrap: balance;
+  letter-spacing: -0.005em;
+}
+h1 {
+  font-size: var(--fs-3xl);
+}
+h2 {
+  font-size: var(--fs-2xl);
+}
+h3 {
+  font-size: var(--fs-xl);
+}
+h4 {
+  font-size: var(--fs-lg);
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--ink);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--fg-2);
+}
+.faint {
+  color: var(--fg-3);
+}
+.small {
+  font-size: var(--fs-sm);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,39 @@
+// Curriculum in six steps (structure inspired by the Dutch Step Method;
+// all texts and exercises are original). Blocks:
+//  text {md} · board {fen, arrows, circles, caption} · demo {fen, moves, notes}
+//  stars {piece, start, stars, blockers} · puzzle {fen, solution, prompt, anyMate}
+//  lichess {theme, min, max, count, prompt} · quiz {q, options, answer, explain, fen}
+//  click {fen, q, answer:[squares], explain} · play {fen, goal, maxMoves, prompt}
+//  candidates {fen | from:{theme,min,max}, prompt}
+import { store } from '../core/store.js'
+import paso1 from './lessons/paso1.js'
+import paso2 from './lessons/paso2.js'
+import paso3 from './lessons/paso3.js'
+import paso4 from './lessons/paso4.js'
+import paso5 from './lessons/paso5.js'
+import paso6 from './lessons/paso6.js'
+
+
+export const STEPS = [
+  { n: 1, title: 'Paso 1: Fundamentos', desc: 'Repaso de reglas: tablero, notación, movimientos, valor de las piezas, jaque mate, reglas especiales y tablas.' },
+  { n: 2, title: 'Paso 2: Primeros principios', desc: 'Cómo empezar bien la partida, contar atacantes y defensores, pensar con seguridad, los mates básicos, las trampas más comunes y cómo revisar tus partidas.' },
+  { n: 3, title: 'Paso 3: Táctica básica', desc: 'Los motivos tácticos que deciden la mayoría de partidas: horquilla, clavada, enfilada, descubierta, eliminar al defensor, patrones de mate y piezas atrapadas.' },
+  { n: 4, title: 'Paso 4: Finales esenciales', desc: 'Rey y peón, oposición, rey activo, peones pasados, finales de torre, dama contra peón y finales de piezas menores.' },
+  { n: 5, title: 'Paso 5: Estrategia', desc: 'Cómo pensar una jugada, desequilibrios, las tres preguntas, estructura de peones, piezas buenas y malas, columnas, ataque al rey, convertir una ventaja y defenderse.' },
+  { n: 6, title: 'Paso 6: Táctica avanzada y cálculo', desc: 'Desviación, atracción, jugadas intermedias y tranquilas, zugzwang, sacrificios, interferencia, rayos X, mates en tres, cálculo y visualización.' },
+]
+
+export const LESSONS = [...paso1, ...paso2, ...paso3, ...paso4, ...paso5, ...paso6]
+
+export function lessonById(id) {
+  return LESSONS.find((l) => l.id === id)
+}
+
+/** Next lesson to study according to progress and starting step. */
+export function nextLesson() {
+  const p = store.profile
+  const start = p.startStep || 1
+  const pending = LESSONS.filter((l) => !(p.lessons[l.id] && p.lessons[l.id].done))
+  if (!pending.length) return null
+  return pending.find((l) => l.step >= start) || pending[0]
+}
