@@ -1,7 +1,8 @@
 // Build dist/: index.html (artifact page content), local.html (full
-// document for local testing) plus engine and data files.
+// document for local testing) plus engine and data files, and dist/web/
+// (the app as a normal website for GitHub Pages).
 import { fileURLToPath } from 'node:url'
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from 'node:fs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '')
 const DIST = ROOT + '/dist'
@@ -60,4 +61,15 @@ for (const f of ['stockfish-17.1-lite-single-03e3232.js', 'stockfish-17.1-lite-s
 }
 copyFileSync(ROOT + '/data/puzzles.json', DIST + '/data/puzzles.json')
 copyFileSync(ROOT + '/data/openings.json', DIST + '/data/openings.json')
+
+// dist/web: the app as a normal website (GitHub Pages). Same page, plus engine/ and data/ next to it.
+const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23ebecd0'/%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4z' fill='%23739552'/%3E%3C/svg%3E"
+const web = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#739552"><link rel="icon" href="${ICON}"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+${content}
+</body></html>`
+for (const d of ['engine', 'data']) mkdirSync(DIST + '/web/' + d, { recursive: true })
+writeFileSync(DIST + '/web/index.html', web)
+writeFileSync(DIST + '/web/.nojekyll', '')
+for (const d of ['engine', 'data'])
+  for (const f of readdirSync(DIST + '/' + d)) copyFileSync(`${DIST}/${d}/${f}`, `${DIST}/web/${d}/${f}`)
 console.log('index.html', (content.length / 1024).toFixed(0) + ' KB', '· js', (js.length / 1024).toFixed(0) + ' KB', '· css', (css.length / 1024).toFixed(0) + ' KB')

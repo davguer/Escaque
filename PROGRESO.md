@@ -50,8 +50,15 @@ https://claude.ai/artifact/E3nRrLSDZBM9TY7VQ8YAU4
   - Comprobado: `node tests/validate-heisman.mjs` (rutas mínimas, líneas del libro, mates, Stockfish) y `node tests/e2e-book.cjs [movil]` (resuelve los 23 ejercicios en el navegador).
   - Notas de transcripción: en el laberinto D la línea del libro (16 saltos) es legal pero no la más corta (hay una de 14: d7-c5 directo en vez de d7-b8-a6-c5); la app acepta cualquier ruta y da tres estrellas con el mínimo.
 
+- 9-dic (noche): Escaque como página web normal en GitHub Pages (https://davguer.github.io/Escaque/).
+  - La app ya funcionaba sin `window.claude` (localStorage, FAQ offline); ahora además: descargas con un enlace normal del navegador (caps.js, `inClaude`), textos de «Tus datos» y de bienvenida sin referencias a la cuenta de Claude fuera de claude.ai, y los ajustes del coach con IA se ocultan en la web.
+  - build-app genera `dist/web/` (documento completo con lang=es, favicon, engine/ y data/ al lado, rutas relativas: funciona bajo /Escaque/). GitHub Pages sirve el .wasm como application/wasm, así que Stockfish va en WebAssembly.
+  - Workflow `.github/workflows/pages.yml`: en cada push a main comprueba el sha256 del motor, construye con bun y despliega dist/web. Requiere Settings → Pages → Source = GitHub Actions (y repo público con cuenta gratuita).
+  - El progreso de la web y el del artifact son independientes: se pasa con Perfil → Ajustes → «Exportar copia» / «Importar copia».
+  - Test: `node tests/e2e-web.cjs [url]` (sirve dist/web bajo /Escaque/ o abre la web publicada: arranque, Stockfish, bot, problemas, «Del libro», exportar).
+
 ## Cómo se construye
-- `bun scripts/build-app.mjs` → dist/index.html (página), dist/local.html (pruebas), dist/engine, dist/data.
+- `bun scripts/build-app.mjs` → dist/index.html (página), dist/local.html (pruebas), dist/web/ (la web para GitHub Pages), dist/engine, dist/data.
 - Tests: `node tests/e2e-game.cjs`, `node tests/e2e-mate.cjs [local|db|dbhang]`, `node tests/e2e-flows.cjs [puzzles|lessons|openings|guides|analysis|placement|home|vision|practice d-…]`, `node tests/e2e-flows.cjs alllessons [p3]`, `node tests/e2e-screens.cjs`, `node tests/validate-lessons.mjs [p3] [--fast]`, `node tests/validate-drills.mjs`, `node tests/check-repertoire-engine.mjs [id] [prof]`, `node tests/validate-heisman.mjs [--fast]`, `node tests/e2e-book.cjs [h-… ] [movil]`.
 - Sondas: `node scripts/probe.mjs "<fen>" [prof] [multipv]` o `--file posiciones.txt`.
 - Publicar: Artifact publish de /home/claude/escaque/dist/index.html con files (engine/*, data/*, src-backup/escaque-src.txt) y capabilities {db:{}, user:{}, sample:{}, downloads:true}. Copia de seguridad del código en `src-backup/escaque-src.txt` (scripts/make-backup.mjs; restaurar con scripts/restore-backup.mjs).

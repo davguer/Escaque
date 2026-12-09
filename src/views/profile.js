@@ -4,7 +4,7 @@ import { app, applyAppearance } from '../app.js'
 import { store, defaultProfile } from '../core/store.js'
 import { engines } from '../core/engine.js'
 import { setSound } from '../core/sound.js'
-import { saveFile, saveNotice, caps } from '../core/caps.js'
+import { saveFile, saveNotice, caps, inClaude } from '../core/caps.js'
 import { CLASSES, CLASS_ORDER } from '../logic/classify.js'
 import { botAvatar, btn, tabs, seg, toast, confirmDialog, classIcon, modal } from '../ui/components.js'
 import { TAG_ES } from './coach.js'
@@ -54,6 +54,7 @@ export function mount(root, params = {}) {
 
 function storageNote() {
   if (store.mode === 'db') return 'Tu progreso se guarda en tu cuenta de Claude: lo verás igual en el PC y en el móvil.'
+  if (store.mode === 'local' && !inClaude) return 'Tu progreso se guarda en este navegador. Para pasarlo a otro dispositivo, usa «Exportar copia» aquí e «Importar copia» allí.'
   if (store.mode === 'local') return 'Tu progreso se guarda en este navegador. Abre la app desde Claude con tu sesión iniciada para sincronizarlo entre dispositivos.'
   return 'Este navegador no permite guardar datos: el progreso se perderá al cerrar la página.'
 }
@@ -292,9 +293,9 @@ function settings(area) {
           check('st-queen', 'Coronar siempre en dama', 'autoQueen'),
           check('st-evalbar', 'Barra de evaluación durante las partidas (no recomendado para aprender)', 'evalBarInGame'),
           row('Análisis de partidas', seg([['rapido', 'Rápido'], ['normal', 'Normal'], ['profundo', 'Profundo']], s.analysisDepth, (v) => set('analysisDepth', v))),
-          check('st-ai', 'Coach con IA (usa tu cuenta de Claude; te pedirá permiso la primera vez)', 'coachAI'),
-          row('Respuestas del coach IA', seg([['quick', 'Rápidas'], ['default', 'Normales'], ['complex', 'Más elaboradas']], s.coachTier || 'default', (v) => set('coachTier', v))),
-          caps.ready && !caps.sample ? h('p.faint', { style: { fontSize: 'var(--fs-xs)' } }, 'El coach con IA solo funciona al abrir Escaque desde Claude. Aquí sigue disponible el coach automático.') : null,
+          inClaude ? check('st-ai', 'Coach con IA (usa tu cuenta de Claude; te pedirá permiso la primera vez)', 'coachAI') : null,
+          inClaude ? row('Respuestas del coach IA', seg([['quick', 'Rápidas'], ['default', 'Normales'], ['complex', 'Más elaboradas']], s.coachTier || 'default', (v) => set('coachTier', v))) : null,
+          inClaude && caps.ready && !caps.sample ? h('p.faint', { style: { fontSize: 'var(--fs-xs)' } }, 'El coach con IA solo funciona al abrir Escaque desde Claude. Aquí sigue disponible el coach automático.') : null,
           h('p.faint', { style: { fontSize: 'var(--fs-xs)' } }, `Motor: ${engines.flavor === 'js' || engines.flavor === 'js-cdn' ? 'Stockfish 17.1 (JavaScript, más lento)' : engines.flavor === 'wasm' ? 'Stockfish 17.1 lite (WebAssembly)' : 'Stockfish 17.1 (se carga al usarlo)'}.`),
         ),
       ),
