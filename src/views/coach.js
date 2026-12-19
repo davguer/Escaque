@@ -131,7 +131,7 @@ function instructions(context) {
     `- Prácticas: posiciones para jugar contra Stockfish con un objetivo y estrellas: ${DRILLS.map((d) => '«' + d.title + '»').join(', ')}.`,
     '- Lecciones, en seis pasos:',
     ...lessonIndex(),
-    '- Aperturas: repertorio con entrenador de líneas y guías a fondo (formación, planes, errores típicos y varias líneas) del Sistema Londres con blancas y de la Caro-Kann y la India de Rey con negras, y en la pestaña Cursos un curso interactivo del Sistema Londres (formación, jugadas típicas, planes de medio juego, golpes tácticos, respuestas de las negras y partidas modelo). Análisis: tablero libre con Stockfish. Revisión de partidas con clasificación de jugadas, autoanálisis y «Reintentar».',
+    '- Aperturas: repertorio con entrenador de líneas y guías a fondo (formación, planes, errores típicos y varias líneas) del Sistema Londres con blancas y de la Caro-Kann y la India de Rey con negras, y en la pestaña Cursos un curso interactivo del Sistema Londres en quince lecciones (formación, jugadas típicas, planes de medio juego, golpes tácticos, respuestas de las negras, ideas con h4, flanco de dama, maniobras de dama, finales, partidas modelo y los ejercicios del libro de de Prado). Análisis: tablero libre con Stockfish. Revisión de partidas con clasificación de jugadas, autoanálisis y «Reintentar».',
     '',
     'DATOS DEL ALUMNO',
     studentSummary(),

@@ -32,7 +32,7 @@ export const COURSES = [
     id: 'londres',
     guide: 'g-londres',
     title: 'Curso del Sistema Londres',
-    desc: 'Nueve lecciones interactivas con las ideas de la apertura: la formación, las jugadas típicas, los planes del medio juego según la estructura, los golpes tácticos, las respuestas de las negras y cómo contrarrestarlas, partidas modelo comentadas y un repaso final.',
+    desc: 'Quince lecciones interactivas con las ideas de la apertura: la formación, las jugadas típicas, los planes del medio juego según la estructura, los golpes tácticos, las respuestas de las negras, las ideas con h4, el juego en el flanco de dama, las maniobras de la dama, los finales típicos, partidas modelo comentadas y los ejercicios del libro de de Prado.',
     lessons: londres,
   },
 ]
