@@ -57,6 +57,15 @@ https://claude.ai/artifact/E3nRrLSDZBM9TY7VQ8YAU4
   - El progreso de la web y el del artifact son independientes: se pasa con Perfil → Ajustes → «Exportar copia» / «Importar copia».
   - Test: `node tests/e2e-web.cjs [url]` (sirve dist/web bajo /Escaque/ o abre la web publicada: arranque, Stockfish, bot, problemas, «Del libro», exportar).
 
+- 19-dic: Sistema Londres a fondo, primera parte (petición de David: el Londres será su apertura con blancas).
+  - De 4 a 24 líneas en src/content/repertoire.js, con subapartados (`sub`) según la primera respuesta negra: contra 1…d5 (13), contra 1…Nf6 (7) y otras primeras jugadas (4: Holandesa clásica, Leningrado, Moderna, 1…c5). Se conservan los ids de las 4 líneas antiguas.
+  - 7 trampas del Londres (TRAPS con `group: 'Sistema Londres'`; la pestaña Trampas las agrupa): Bxh7+ contra …Nd7, …Qxb2? Nxd5, …g5? Nxg5, …Bd6?? con el caballo en d7, …e5?! en la India de Rey, …Bf5?? contra Qc2, …Nxh5? Rxh5 en la Leningrado.
+  - Guía g-londres ampliada (casilla e5, Bxh7+, respuestas a cada plan negro, orden de estudio).
+  - Fuentes: base de maestros de Lichess (explorer.lichess.ovh/masters, vía WebFetch) para elegir las variantes; extractos gratuitos de New in Chess de Lakdawala (Opening Repertoire: London System, 2025), de Prado (The London System in 12 Practical Lessons, 2021) y Romero/de Prado (The Agile London System, 2016), que David subió a los archivos del proyecto. Solo jugadas como datos; textos propios.
+  - Todas las líneas y trampas comprobadas con Stockfish a profundidad 16 y 18 (ninguna jugada blanca pierde > 60 cp). Test: `node tests/e2e-flows.cjs londres` (subapartados, guía, entrena las 24 líneas en el navegador, trampas).
+  - Traducción: «Accelerated London System» salía como «Sistema London Acelerado»; corregido en scripts/opening-names.mjs y en data/openings.json.
+  - Pendiente (segunda parte): «Curso del Londres» con lecciones interactivas (formación, jugadas típicas, planes por estructura, respuestas negras, finales, partidas modelo y examen).
+
 ## Cómo se construye
 - `bun scripts/build-app.mjs` → dist/index.html (página), dist/local.html (pruebas), dist/web/ (la web para GitHub Pages), dist/engine, dist/data.
 - Tests: `node tests/e2e-game.cjs`, `node tests/e2e-mate.cjs [local|db|dbhang]`, `node tests/e2e-flows.cjs [puzzles|lessons|openings|guides|analysis|placement|home|vision|practice d-…]`, `node tests/e2e-flows.cjs alllessons [p3]`, `node tests/e2e-screens.cjs`, `node tests/validate-lessons.mjs [p3] [--fast]`, `node tests/validate-drills.mjs`, `node tests/check-repertoire-engine.mjs [id] [prof]`, `node tests/validate-heisman.mjs [--fast]`, `node tests/e2e-book.cjs [h-… ] [movil]`.

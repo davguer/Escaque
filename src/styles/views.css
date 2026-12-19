@@ -557,6 +557,18 @@ blockquote.callout {
   margin: 26px 0 10px;
   scroll-margin-top: 16px;
 }
+.sub-title {
+  margin: 16px 0 8px;
+  font-size: var(--fs-md);
+  color: var(--accent-strong);
+}
+.guide .sub-title {
+  margin: 8px 0 2px;
+}
+.guide .km .chip.num {
+  min-width: 2.6em;
+  justify-content: center;
+}
 .guide-head {
   display: flex;
   gap: 16px;

@@ -28,7 +28,7 @@ fusionar en `main`) y como artifact de claude.ai. La app ya funciona: **no se re
   Si no hay bun: `npm i -g bun`.
 - Tests (Playwright con Chromium; `tests/pw.cjs` lo busca en el proyecto, en `npm root -g` o en `$PLAYWRIGHT`):
   `node tests/e2e-game.cjs`, `node tests/e2e-mate.cjs [local|db|dbhang]`, `node tests/e2e-drag.cjs`,
-  `node tests/e2e-fullscreen.cjs`, `node tests/e2e-flows.cjs [puzzles|lessons|openings|guides|analysis|placement|home|vision|practice d-…]`,
+  `node tests/e2e-fullscreen.cjs`, `node tests/e2e-flows.cjs [puzzles|lessons|openings|guides|londres|analysis|placement|home|vision|practice d-…]`,
   `node tests/e2e-screens.cjs`, `node tests/validate-repertoire.mjs`, `node tests/check-repertoire-engine.mjs [id] [prof]`,
   `node tests/validate-lessons.mjs`, `node tests/validate-drills.mjs`, `node tests/validate-heisman.mjs [--fast]`,
   `node tests/e2e-book.cjs [h-…] [movil]` (ejercicios del libro de Heisman en Prácticas),

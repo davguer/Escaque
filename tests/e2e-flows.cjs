@@ -540,6 +540,61 @@ async function runLesson(page, id, shotEvery = false) {
     console.log('repertoire:', JSON.stringify(await page.evaluate(() => window.__escaque.store.profile.repertoire)))
   }
 
+  if (only.includes('londres')) {
+    // the London System: subgroups, guide, every line in the trainer and its traps
+    const SH = require('path').join(__dirname, '..', 'shots')
+    require('fs').mkdirSync(SH, { recursive: true })
+    await page.click('.nav-btn:has-text("Aperturas")')
+    await sleep(400)
+    await page.click('.rep-filter button[data-v="w"]')
+    await sleep(300)
+    console.log('London subgroups:', JSON.stringify(await page.$$eval('.sub-title', (els) => els.map((e) => e.textContent))))
+    await page.$eval('.sub-title', (e) => e.scrollIntoView())
+    await page.screenshot({ path: SH + '/l1-london-list.png' })
+    await page.click('.guide-card:has-text("Sistema Londres") button:has-text("Leer la guía")')
+    await sleep(300)
+    console.log('guide line subgroups:', JSON.stringify(await page.$$eval('.modal .guide .sub-title', (els) => els.map((e) => e.textContent))))
+    await page.$eval('.modal .guide .sub-title', (e) => e.scrollIntoView())
+    await page.screenshot({ path: SH + '/l2-london-guide.png' })
+    await page.keyboard.press('Escape')
+    const { REPERTOIRE } = await import(require('path').join(__dirname, '..', 'src', 'content', 'repertoire.js'))
+    const ids = REPERTOIRE.filter((l) => l.group.includes('Londres') && l.side === 'w').map((l) => l.id)
+    console.log('London lines:', ids.length)
+    for (const id of ids) {
+      await page.evaluate((id) => window.__escaque.app.navigate('openings', { line: id, trainer: true }), id)
+      await sleep(400)
+      const t0 = Date.now()
+      let done = false
+      while (Date.now() - t0 < 60000) {
+        if (await visible(page, 'h4:has-text("Línea perfecta"), h4:has-text("Línea completada")')) { done = true; break }
+        const exp = await page.evaluate(() => {
+          const m = window.__escaque.trainerExpected
+          const b = document.querySelector('.stage .cb').__board
+          return m && b.movable.color === m.color ? m.from + m.to : null
+        })
+        if (!exp) { await sleep(150); continue }
+        await playUci(page, exp)
+        await page.evaluate(() => (window.__escaque.trainerExpected = null))
+        await sleep(250)
+      }
+      if (!done) throw new Error('London line not completed: ' + id)
+      if (id === 'w-londres-qe7') await page.screenshot({ path: SH + '/l3-london-line.png' })
+    }
+    const rep = await page.evaluate(() => window.__escaque.store.profile.repertoire)
+    console.log('London lines trained:', ids.filter((id) => rep[id]).length, '/', ids.length)
+    await page.click('.nav-btn:has-text("Aperturas")')
+    await sleep(300)
+    await page.click('[role=tab]:has-text("Trampas")')
+    await sleep(300)
+    console.log('trap groups:', JSON.stringify(await page.$$eval('.section-title', (els) => els.map((e) => e.textContent))))
+    await page.click('.card:has-text("Bxh7+") button:has-text("Ver la trampa"), .card:has-text("Axh7+") button:has-text("Ver la trampa")')
+    await sleep(300)
+    for (let k = 0; k < 40; k++) await page.click('button[aria-label="Siguiente"], button[title="Siguiente"]').catch(() => {})
+    await sleep(300)
+    console.log('London trap end:', (await page.textContent('.coach-say')).slice(0, 160))
+    await page.screenshot({ path: SH + '/l4-london-trap.png' })
+  }
+
   if (want('guides')) {
     const SH = require('path').join(__dirname, '..', 'shots')
     require('fs').mkdirSync(SH, { recursive: true })

@@ -110,6 +110,7 @@ export function guideModal(g) {
   const list = h('div.stack', { style: { gap: '4px' } })
   lines.forEach((l, k) => {
     const st = lineState(l.id)
+    if (l.sub && (k === 0 || lines[k - 1].sub !== l.sub)) list.appendChild(h('h5.sub-title', coachText(l.sub)))
     list.appendChild(
       h(
         'button.km',
@@ -193,8 +194,16 @@ function repertoireList(area) {
     groupsEl.appendChild(
       h('div.spread.group-head', { id: groupId(g) }, h('h3.section-title', g), guide ? btn('Guía', () => guideModal(guide), { icon: 'book', cls: 'btn-sm btn-ghost' }) : null),
     )
-    const grid = h('div.grid.grid-2')
+    // lines may be split into subgroups (`sub`, e.g. by Black's first reply)
+    let grid = null
+    let sub
     for (const l of REPERTOIRE.filter((x) => x.group === g)) {
+      if (!grid || l.sub !== sub) {
+        sub = l.sub
+        if (sub) groupsEl.appendChild(h('h4.sub-title', coachText(sub)))
+        grid = h('div.grid.grid-2')
+        groupsEl.appendChild(grid)
+      }
       const st = lineState(l.id)
       grid.appendChild(
         h(
@@ -211,7 +220,6 @@ function repertoireList(area) {
         ),
       )
     }
-    groupsEl.appendChild(grid)
   }
 }
 
@@ -507,9 +515,15 @@ function explorer(area) {
 
 // ---- traps ------------------------------------------------------------------------
 function trapsList(area) {
-  const grid = h('div.grid.grid-2')
-  area.appendChild(grid)
-  for (const t of TRAPS) {
+  // traps of a studied opening carry `group`; the classic ones go first
+  const groups = [...new Set(TRAPS.map((t) => t.group || ''))]
+  let grid = null
+  for (const t of [...TRAPS].sort((a, b) => groups.indexOf(a.group || '') - groups.indexOf(b.group || ''))) {
+    if (!grid || (t.group || '') !== (grid.dataset.group || '')) {
+      if (groups.length > 1) area.appendChild(h('h3.section-title', t.group ? `Trampas del ${t.group}` : 'Trampas clásicas'))
+      grid = h('div.grid.grid-2', { dataset: { group: t.group || '' } })
+      area.appendChild(grid)
+    }
     grid.appendChild(
       h(
         'div.card.stack',
