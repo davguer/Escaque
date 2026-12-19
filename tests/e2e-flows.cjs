@@ -215,8 +215,8 @@ async function lessonPageAct(page) {
   throw new Error('unknown page type ' + lp.t)
 }
 
-async function runLesson(page, id, shotEvery = false) {
-  await page.evaluate((id) => window.__escaque.app.navigate('lessons', { lesson: id }), id)
+async function runLesson(page, id, shotEvery = false, view = 'lessons') {
+  await page.evaluate(({ id, view }) => window.__escaque.app.navigate(view, { lesson: id }), { id, view })
   await sleep(600)
   const t0 = Date.now()
   let pages = 0
@@ -593,6 +593,45 @@ async function runLesson(page, id, shotEvery = false) {
     await sleep(300)
     console.log('London trap end:', (await page.textContent('.coach-say')).slice(0, 160))
     await page.screenshot({ path: SH + '/l4-london-trap.png' })
+  }
+
+  if (only.includes('curso')) {
+    // the London course: reached from the guide card and the guide modal, every lesson played
+    // in Aperturas, «Volver al curso», and the six-step counter leaves the course out
+    const SH = require('path').join(__dirname, '..', 'shots')
+    require('fs').mkdirSync(SH, { recursive: true })
+    await page.click('.nav-btn:has-text("Aperturas")')
+    await sleep(400)
+    await page.click('.guide-card:has-text("Sistema Londres") button:has-text("Curso")')
+    await sleep(400)
+    console.log('course tab:', await page.textContent('[role=tab][aria-selected=true]'), '| cards:', await page.$$eval('.lesson-grid[data-course=londres] .lesson-card strong', (els) => els.length))
+    await page.screenshot({ path: SH + '/c1-course-tab.png' })
+    await page.click('.group-head button:has-text("Guía")')
+    await sleep(300)
+    await page.$eval('.modal .course-cta', (e) => e.scrollIntoView())
+    await page.screenshot({ path: SH + '/c2-guide-cta.png' })
+    await page.click('.modal .course-cta button')
+    await sleep(500)
+    const head = await page.textContent('.lesson-head')
+    const nav = await page.textContent('.nav-btn[aria-current=page], .nav-btn.active').catch(() => '?')
+    console.log('player head:', head.replace(/\s+/g, ' ').trim(), '| menu:', nav.trim())
+    if (!/Curso del Sistema Londres/.test(head) || !/Cursos/.test(head)) throw new Error('course header missing')
+    await page.screenshot({ path: SH + '/c3-course-lesson.png' })
+    const { COURSES } = await import(require('path').join(__dirname, '..', 'src', 'content', 'lessons.js'))
+    const ids = COURSES.find((c) => c.id === 'londres').lessons.map((l) => l.id)
+    for (const id of ids) {
+      await runLesson(page, id, id === 'lon-2' || id === 'lon-8', 'openings')
+      const end = await page.textContent('.lesson-end .btn-row')
+      if (!/Volver al curso/.test(end)) throw new Error('no «Volver al curso» after ' + id)
+    }
+    await page.screenshot({ path: SH + '/c4-course-end.png' })
+    await clickBtn(page, 'Volver al curso')
+    await sleep(400)
+    console.log('course progress:', (await page.textContent('.course-progress')).replace(/\s+/g, ' ').trim())
+    await page.screenshot({ path: SH + '/c5-course-done.png' })
+    await page.click('.nav-btn:has-text("Lecciones")')
+    await sleep(300)
+    console.log('lessons header:', (await page.textContent('.view-head p')).match(/Llevas \d+ de \d+/)[0])
   }
 
   if (want('guides')) {

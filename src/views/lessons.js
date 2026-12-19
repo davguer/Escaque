@@ -5,7 +5,7 @@ import { store } from '../core/store.js'
 import { engines } from '../core/engine.js'
 import { Board } from '../ui/board.js'
 import { PuzzleRunner, loadPuzzles, pickPuzzles, THEME_ES } from '../ui/puzzle.js'
-import { STEPS, LESSONS, lessonById, nextLesson } from '../content/lessons.js'
+import { STEPS, LESSONS, lessonById, nextLesson, lessonsDone, courseById, nextCourseLesson } from '../content/lessons.js'
 import { Chess, uciToMove, pvToSan, safeChess } from '../core/chess.js'
 import { evalPosition } from '../logic/analyze.js'
 import { toWhite } from '../core/uci.js'
@@ -27,7 +27,7 @@ function mountPath(root) {
   const view = h('div.view')
   root.appendChild(view)
   const p = store.profile
-  const done = LESSONS.filter((l) => p.lessons[l.id] && p.lessons[l.id].done).length
+  const done = lessonsDone(p)
   const nl = nextLesson()
   view.appendChild(
     h(
@@ -67,7 +67,12 @@ function mountPath(root) {
 }
 
 // ---------------------------------------------------------------- player ----
-function mountPlayer(root, lesson) {
+// Course lessons (`lesson.course`) open from Aperturas and go back there.
+const openLesson = (l) => (l.course ? app.navigate('openings', { lesson: l.id }) : app.navigate('lessons', { lesson: l.id }))
+
+export function mountPlayer(root, lesson) {
+  const course = lesson.course ? courseById(lesson.course) : null
+  const back = () => (course ? app.navigate('openings', { tab: 'cursos' }) : app.navigate('lessons', {}))
   const view = h('div.view')
   root.appendChild(view)
   let destroyed = false
@@ -80,8 +85,8 @@ function mountPlayer(root, lesson) {
   const head = h('div.lesson-head')
   const bar = progressBar(0)
   head.append(
-    h('button.btn.btn-ghost', { type: 'button', on: { click: () => app.navigate('lessons', {}) } }, h('span', { html: ICONS.prev, style: { display: 'inline-flex' } }), 'Lecciones'),
-    h('div.lesson-title', h('span.faint', STEP_NAME(lesson.step)), h('strong', lesson.title)),
+    h('button.btn.btn-ghost', { type: 'button', on: { click: back } }, h('span', { html: ICONS.prev, style: { display: 'inline-flex' } }), course ? 'Cursos' : 'Lecciones'),
+    h('div.lesson-title', h('span.faint', course ? course.title : STEP_NAME(lesson.step)), h('strong', lesson.title)),
     h('div.lesson-bar', bar),
   )
   view.appendChild(head)
@@ -162,7 +167,7 @@ function mountPlayer(root, lesson) {
     })
     store.activity('lesson')
     playSound('correct')
-    const nl = nextLesson()
+    const nl = course ? nextCourseLesson(course, lesson.id) : nextLesson()
     body.appendChild(
       h(
         'div.lesson-end.card',
@@ -184,9 +189,9 @@ function mountPlayer(root, lesson) {
         ),
         h(
           'div.btn-row',
-          nl ? btn(`Siguiente: ${nl.title}`, () => app.navigate('lessons', { lesson: nl.id }), { primary: true, icon: 'next' }) : null,
-          btn('Repetir', () => app.navigate('lessons', { lesson: lesson.id })),
-          btn('Volver al temario', () => app.navigate('lessons', {})),
+          nl ? btn(`Siguiente: ${nl.title}`, () => openLesson(nl), { primary: true, icon: 'next' }) : null,
+          btn('Repetir', () => openLesson(lesson)),
+          btn(course ? 'Volver al curso' : 'Volver al temario', back),
         ),
       ),
     )

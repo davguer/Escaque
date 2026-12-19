@@ -13,7 +13,9 @@ import { Chess } from '../src/core/chess.js'
 import { nodeEngine } from '../scripts/node-engine.mjs'
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {} }
-const { LESSONS, STEPS } = await import('../src/content/lessons.js')
+const { LESSONS: CURRICULUM, COURSE_LESSONS, STEPS } = await import('../src/content/lessons.js')
+// the six steps and the opening courses (lessons with `course` instead of `step`)
+const LESSONS = [...CURRICULUM, ...COURSE_LESSONS]
 const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/puzzles.json', import.meta.url)), 'utf8'))
 const puzzles = raw.map(([id, fen, moves, rating, themes]) => ({ id, fen, moves: moves.split(' '), rating, themes: themes.split(' ') }))
 
@@ -128,9 +130,14 @@ async function checkPuzzle(l, i, b) {
 
 const TYPES = new Set(['text', 'board', 'demo', 'stars', 'puzzle', 'lichess', 'quiz', 'click', 'play', 'candidates'])
 let blocks = 0
+const seenIds = new Set()
+for (const l of LESSONS) {
+  if (seenIds.has(l.id)) fail(l, '-', 'duplicate id')
+  seenIds.add(l.id)
+}
 for (const l of LESSONS) {
   if (only && !l.id.startsWith(only)) continue
-  if (!STEPS.find((s) => s.n === l.step)) fail(l, '-', 'unknown step')
+  if (l.course ? l.step != null : !STEPS.find((s) => s.n === l.step)) fail(l, '-', 'unknown step')
   for (let i = 0; i < l.blocks.length; i++) {
     const b = l.blocks[i]
     blocks++

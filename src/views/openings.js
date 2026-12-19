@@ -9,13 +9,19 @@ import { REPERTOIRE, TRAPS, GUIDES } from '../content/repertoire.js'
 import { loadOpenings, explorerNext, lineAt, nameForKeys, searchLines } from '../core/openings.js'
 import { Chess, uciToMove, posKey } from '../core/chess.js'
 import { moveSound, play as playSound } from '../core/sound.js'
-import { coachAvatar, btn, tabs, sanNode, coachText, iconBtn, toast, seg, miniBoard, modal } from '../ui/components.js'
+import { coachAvatar, btn, tabs, sanNode, coachText, iconBtn, toast, seg, miniBoard, modal, progressBar } from '../ui/components.js'
+import { ICONS } from '../ui/icons.js'
+import { COURSES, lessonById, nextCourseLesson } from '../content/lessons.js'
+import { mountPlayer } from './lessons.js'
 import { GameSession } from '../logic/session.js'
 import { recommendedBot } from './play.js'
 
 const SRS_DAYS = [1, 3, 7, 14, 30, 60]
 
 export function mount(root, params = {}) {
+  // lessons of an opening course play here, so the menu keeps «Aperturas» selected
+  const lesson = params.lesson ? lessonById(params.lesson) : null
+  if (lesson && lesson.course) return mountPlayer(root, lesson)
   const view = h('div.view')
   root.appendChild(view)
   let tab = params.tab || 'rep'
@@ -30,6 +36,7 @@ export function mount(root, params = {}) {
     tabs(
       [
         ['rep', 'Mi repertorio'],
+        ['cursos', 'Cursos'],
         ['explorer', 'Explorador'],
         ['traps', 'Trampas'],
       ],
@@ -47,7 +54,7 @@ export function mount(root, params = {}) {
     cleanup = null
     clear(area)
     area.style.marginTop = '16px'
-    const r = tab === 'rep' ? repertoireList(area) : tab === 'explorer' ? explorer(area) : trapsList(area)
+    const r = tab === 'rep' ? repertoireList(area) : tab === 'cursos' ? coursesList(area) : tab === 'explorer' ? explorer(area) : trapsList(area)
     cleanup = r && r.cleanup
   }
   if (params.line) {
@@ -71,6 +78,8 @@ let sideFilter = 'all'
 const groupId = (g) => 'grp-' + g.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const guideFor = (group) => GUIDES.find((g) => g.group === group) || null
 const guideLines = (g) => REPERTOIRE.filter((l) => l.group === g.group)
+const courseFor = (g) => COURSES.find((c) => c.guide === g.id) || null
+const courseDone = (c) => c.lessons.filter((l) => store.profile.lessons[l.id] && store.profile.lessons[l.id].done).length
 
 /** Final position of the guide's model line (shows the typical set-up). */
 function guideFen(g) {
@@ -83,6 +92,7 @@ function guideFen(g) {
 function guideCard(g, onLines) {
   const lines = guideLines(g)
   const trained = lines.filter((l) => lineState(l.id)).length
+  const course = courseFor(g)
   return h(
     'div.card.guide-card',
     h('button.guide-board', { type: 'button', title: 'Leer la guía', on: { click: () => guideModal(g) } }, miniBoard(guideFen(g), g.side)),
@@ -92,7 +102,12 @@ function guideCard(g, onLines) {
       h('strong', g.name),
       h('p.muted', coachText(g.tagline)),
       h('span.faint', `${lines.length} líneas · ${trained ? `${trained} entrenadas` : 'sin empezar'}`),
-      h('div.btn-row', btn('Leer la guía', () => guideModal(g), { icon: 'book', cls: 'btn-sm', primary: !trained }), btn('Ver las líneas', () => onLines(g), { cls: 'btn-sm' })),
+      h(
+        'div.btn-row',
+        btn('Leer la guía', () => guideModal(g), { icon: 'book', cls: 'btn-sm', primary: !trained }),
+        btn('Ver las líneas', () => onLines(g), { cls: 'btn-sm' }),
+        course ? btn('Curso', () => app.navigate('openings', { tab: 'cursos' }), { icon: 'lessons', cls: 'btn-sm', title: course.title }) : null,
+      ),
     ),
   )
 }
@@ -105,6 +120,21 @@ export function guideModal(g) {
   for (const sec of g.sections) {
     body.appendChild(h('h4', sec.title))
     body.appendChild(h('ul.guide-list', ...sec.items.map((t) => h('li', coachText(t)))))
+  }
+  const course = courseFor(g)
+  if (course) {
+    const nl = nextCourseLesson(course)
+    body.appendChild(h('h4', 'Las ideas, paso a paso'))
+    body.appendChild(
+      h(
+        'div.course-cta',
+        h('p', `El curso de esta apertura lo explica con tableros y ejercicios: ${course.lessons.length} lecciones (llevas ${courseDone(course)}).`),
+        btn(nl ? `Abrir: ${nl.title}` : 'Ver el curso', () => {
+          if (m) m.close()
+          app.navigate('openings', nl ? { lesson: nl.id } : { tab: 'cursos' })
+        }, { icon: 'lessons', cls: 'btn-sm' }),
+      ),
+    )
   }
   body.appendChild(h('h4', 'Las líneas, en el orden en que te conviene estudiarlas'))
   const list = h('div.stack', { style: { gap: '4px' } })
@@ -514,6 +544,41 @@ function explorer(area) {
 }
 
 // ---- traps ------------------------------------------------------------------------
+/** Opening courses: interactive lessons about the ideas of an opening. */
+function coursesList(area) {
+  const p = store.profile
+  for (const c of COURSES) {
+    const done = courseDone(c)
+    const nl = nextCourseLesson(c)
+    const g = GUIDES.find((x) => x.id === c.guide)
+    area.appendChild(h('div.spread.group-head', h('h3.section-title', c.title), g ? btn('Guía', () => guideModal(g), { icon: 'book', cls: 'btn-sm btn-ghost' }) : null))
+    area.appendChild(h('p.muted.course-desc', c.desc))
+    area.appendChild(
+      h(
+        'div.course-progress',
+        h('div.course-bar', progressBar((done / c.lessons.length) * 100)),
+        h('span.faint', `${done} de ${c.lessons.length} lecciones`),
+        nl ? btn(done ? `Continuar: ${nl.title}` : 'Empezar el curso', () => app.navigate('openings', { lesson: nl.id }), { primary: true, icon: 'play', cls: 'btn-sm' }) : null,
+      ),
+    )
+    const grid = h('div.lesson-grid', { dataset: { course: c.id } })
+    c.lessons.forEach((l, i) => {
+      const st = p.lessons[l.id]
+      const isNext = nl && nl.id === l.id
+      grid.appendChild(
+        h(
+          'button.lesson-card' + (st && st.done ? '.done' : '') + (isNext ? '.next' : ''),
+          { type: 'button', on: { click: () => app.navigate('openings', { lesson: l.id }) } },
+          h('span.lesson-num.num', String(i + 1)),
+          h('span.lesson-txt', h('strong', l.title), h('span.muted', `${l.minutes} min${st && st.done ? ' · completada' : ''}${st && st.score != null ? ` · ${st.score} %` : ''}`)),
+          h('span.lesson-state', { html: st && st.done ? ICONS.check : isNext ? ICONS.play : '' }),
+        ),
+      )
+    })
+    area.appendChild(grid)
+  }
+}
+
 function trapsList(area) {
   // traps of a studied opening carry `group`; the classic ones go first
   const groups = [...new Set(TRAPS.map((t) => t.group || ''))]

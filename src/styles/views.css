@@ -1319,3 +1319,9 @@ dl.glossary dd {
   white-space: nowrap;
   flex: 0 0 auto;
 }
+/* opening courses (Aperturas → Cursos) */
+.course-desc { margin: 0 0 10px; max-width: 70ch; }
+.course-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+.course-bar { flex: 1 1 160px; max-width: 360px; }
+.course-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.course-cta p { margin: 0; flex: 1 1 260px; }
