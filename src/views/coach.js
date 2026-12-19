@@ -15,7 +15,7 @@ import { ICONS } from '../ui/icons.js'
 import { faqAnswer, FAQ_SUGGESTIONS } from '../content/faq.js'
 import { glossaryLookup, GLOSSARY } from '../content/glossary.js'
 import { SELF_REASONS } from '../logic/selfreview.js'
-import { LESSONS, STEPS } from '../content/lessons.js'
+import { LESSONS, STEPS, COURSES, lessonsDone } from '../content/lessons.js'
 import { DRILLS } from '../content/drills.js'
 
 export const COACH_NAME = 'Caïssa'
@@ -59,7 +59,8 @@ function studentSummary() {
     `Elo estimado contra los bots de la app: ${p.ratings.bot.r} (${p.ratings.bot.n} partidas puntuables).`,
     `Puntuación de táctica: ${Math.round(p.ratings.puzzle.r)} (${p.puzzles.solved} problemas resueltos, ${p.puzzles.failed} fallados).`,
     `Partidas: ${p.stats.w} victorias, ${p.stats.d} tablas, ${p.stats.l} derrotas.`,
-    `Lecciones completadas: ${Object.values(p.lessons).filter((l) => l.done).length}.`,
+    `Lecciones completadas: ${lessonsDone(p)} de ${LESSONS.length}.`,
+    ...COURSES.map((c) => `${c.title}: ${c.lessons.filter((l) => p.lessons[l.id] && p.lessons[l.id].done).length} de ${c.lessons.length} lecciones.`),
     tags.length ? `Errores más repetidos en sus partidas revisadas: ${tags.join(', ')}.` : 'Aún no hay suficientes partidas revisadas para detectar patrones de error.',
     `Racha de estudio: ${p.streak.cur} días.`,
     p.stats.selfReview && p.stats.selfReview.n ? `Autoanálisis: acierta cuál fue su mayor error en ${p.stats.selfReview.hit} de ${p.stats.selfReview.n} partidas revisadas.` : '',
@@ -130,7 +131,7 @@ function instructions(context) {
     `- Prácticas: posiciones para jugar contra Stockfish con un objetivo y estrellas: ${DRILLS.map((d) => '«' + d.title + '»').join(', ')}.`,
     '- Lecciones, en seis pasos:',
     ...lessonIndex(),
-    '- Aperturas: repertorio con entrenador de líneas y guías a fondo (formación, planes, errores típicos y varias líneas) del Sistema Londres con blancas y de la Caro-Kann y la India de Rey con negras. Análisis: tablero libre con Stockfish. Revisión de partidas con clasificación de jugadas, autoanálisis y «Reintentar».',
+    '- Aperturas: repertorio con entrenador de líneas y guías a fondo (formación, planes, errores típicos y varias líneas) del Sistema Londres con blancas y de la Caro-Kann y la India de Rey con negras, y en la pestaña Cursos un curso interactivo del Sistema Londres en quince lecciones (formación, jugadas típicas, planes de medio juego, golpes tácticos, respuestas de las negras, ideas con h4, flanco de dama, maniobras de dama, finales, partidas modelo y los ejercicios del libro de de Prado). Análisis: tablero libre con Stockfish. Revisión de partidas con clasificación de jugadas, autoanálisis y «Reintentar».',
     '',
     'DATOS DEL ALUMNO',
     studentSummary(),

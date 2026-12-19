@@ -215,8 +215,8 @@ async function lessonPageAct(page) {
   throw new Error('unknown page type ' + lp.t)
 }
 
-async function runLesson(page, id, shotEvery = false) {
-  await page.evaluate((id) => window.__escaque.app.navigate('lessons', { lesson: id }), id)
+async function runLesson(page, id, shotEvery = false, view = 'lessons') {
+  await page.evaluate(({ id, view }) => window.__escaque.app.navigate(view, { lesson: id }), { id, view })
   await sleep(600)
   const t0 = Date.now()
   let pages = 0
@@ -538,6 +538,100 @@ async function runLesson(page, id, shotEvery = false) {
     }
     await page.screenshot({ path: OUT + '/57-opening-trained.png' })
     console.log('repertoire:', JSON.stringify(await page.evaluate(() => window.__escaque.store.profile.repertoire)))
+  }
+
+  if (only.includes('londres')) {
+    // the London System: subgroups, guide, every line in the trainer and its traps
+    const SH = require('path').join(__dirname, '..', 'shots')
+    require('fs').mkdirSync(SH, { recursive: true })
+    await page.click('.nav-btn:has-text("Aperturas")')
+    await sleep(400)
+    await page.click('.rep-filter button[data-v="w"]')
+    await sleep(300)
+    console.log('London subgroups:', JSON.stringify(await page.$$eval('.sub-title', (els) => els.map((e) => e.textContent))))
+    await page.$eval('.sub-title', (e) => e.scrollIntoView())
+    await page.screenshot({ path: SH + '/l1-london-list.png' })
+    await page.click('.guide-card:has-text("Sistema Londres") button:has-text("Leer la guía")')
+    await sleep(300)
+    console.log('guide line subgroups:', JSON.stringify(await page.$$eval('.modal .guide .sub-title', (els) => els.map((e) => e.textContent))))
+    await page.$eval('.modal .guide .sub-title', (e) => e.scrollIntoView())
+    await page.screenshot({ path: SH + '/l2-london-guide.png' })
+    await page.keyboard.press('Escape')
+    const { REPERTOIRE } = await import(require('path').join(__dirname, '..', 'src', 'content', 'repertoire.js'))
+    const ids = REPERTOIRE.filter((l) => l.group.includes('Londres') && l.side === 'w').map((l) => l.id)
+    console.log('London lines:', ids.length)
+    for (const id of ids) {
+      await page.evaluate((id) => window.__escaque.app.navigate('openings', { line: id, trainer: true }), id)
+      await sleep(400)
+      const t0 = Date.now()
+      let done = false
+      while (Date.now() - t0 < 60000) {
+        if (await visible(page, 'h4:has-text("Línea perfecta"), h4:has-text("Línea completada")')) { done = true; break }
+        const exp = await page.evaluate(() => {
+          const m = window.__escaque.trainerExpected
+          const b = document.querySelector('.stage .cb').__board
+          return m && b.movable.color === m.color ? m.from + m.to : null
+        })
+        if (!exp) { await sleep(150); continue }
+        await playUci(page, exp)
+        await page.evaluate(() => (window.__escaque.trainerExpected = null))
+        await sleep(250)
+      }
+      if (!done) throw new Error('London line not completed: ' + id)
+      if (id === 'w-londres-qe7') await page.screenshot({ path: SH + '/l3-london-line.png' })
+    }
+    const rep = await page.evaluate(() => window.__escaque.store.profile.repertoire)
+    console.log('London lines trained:', ids.filter((id) => rep[id]).length, '/', ids.length)
+    await page.click('.nav-btn:has-text("Aperturas")')
+    await sleep(300)
+    await page.click('[role=tab]:has-text("Trampas")')
+    await sleep(300)
+    console.log('trap groups:', JSON.stringify(await page.$$eval('.section-title', (els) => els.map((e) => e.textContent))))
+    await page.click('.card:has-text("Bxh7+") button:has-text("Ver la trampa"), .card:has-text("Axh7+") button:has-text("Ver la trampa")')
+    await sleep(300)
+    for (let k = 0; k < 40; k++) await page.click('button[aria-label="Siguiente"], button[title="Siguiente"]').catch(() => {})
+    await sleep(300)
+    console.log('London trap end:', (await page.textContent('.coach-say')).slice(0, 160))
+    await page.screenshot({ path: SH + '/l4-london-trap.png' })
+  }
+
+  if (only.includes('curso')) {
+    // the London course: reached from the guide card and the guide modal, every lesson played
+    // in Aperturas, «Volver al curso», and the six-step counter leaves the course out
+    const SH = require('path').join(__dirname, '..', 'shots')
+    require('fs').mkdirSync(SH, { recursive: true })
+    await page.click('.nav-btn:has-text("Aperturas")')
+    await sleep(400)
+    await page.click('.guide-card:has-text("Sistema Londres") button:has-text("Curso")')
+    await sleep(400)
+    console.log('course tab:', await page.textContent('[role=tab][aria-selected=true]'), '| cards:', await page.$$eval('.lesson-grid[data-course=londres] .lesson-card strong', (els) => els.length))
+    await page.screenshot({ path: SH + '/c1-course-tab.png' })
+    await page.click('.group-head button:has-text("Guía")')
+    await sleep(300)
+    await page.$eval('.modal .course-cta', (e) => e.scrollIntoView())
+    await page.screenshot({ path: SH + '/c2-guide-cta.png' })
+    await page.click('.modal .course-cta button')
+    await sleep(500)
+    const head = await page.textContent('.lesson-head')
+    const nav = await page.textContent('.nav-btn[aria-current=page], .nav-btn.active').catch(() => '?')
+    console.log('player head:', head.replace(/\s+/g, ' ').trim(), '| menu:', nav.trim())
+    if (!/Curso del Sistema Londres/.test(head) || !/Cursos/.test(head)) throw new Error('course header missing')
+    await page.screenshot({ path: SH + '/c3-course-lesson.png' })
+    const { COURSES } = await import(require('path').join(__dirname, '..', 'src', 'content', 'lessons.js'))
+    const ids = COURSES.find((c) => c.id === 'londres').lessons.map((l) => l.id)
+    for (const id of ids) {
+      await runLesson(page, id, id === 'lon-2' || id === 'lon-8', 'openings')
+      const end = await page.textContent('.lesson-end .btn-row')
+      if (!/Volver al curso/.test(end)) throw new Error('no «Volver al curso» after ' + id)
+    }
+    await page.screenshot({ path: SH + '/c4-course-end.png' })
+    await clickBtn(page, 'Volver al curso')
+    await sleep(400)
+    console.log('course progress:', (await page.textContent('.course-progress')).replace(/\s+/g, ' ').trim())
+    await page.screenshot({ path: SH + '/c5-course-done.png' })
+    await page.click('.nav-btn:has-text("Lecciones")')
+    await sleep(300)
+    console.log('lessons header:', (await page.textContent('.view-head p')).match(/Llevas \d+ de \d+/)[0])
   }
 
   if (want('guides')) {

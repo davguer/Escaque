@@ -557,6 +557,18 @@ blockquote.callout {
   margin: 26px 0 10px;
   scroll-margin-top: 16px;
 }
+.sub-title {
+  margin: 16px 0 8px;
+  font-size: var(--fs-md);
+  color: var(--accent-strong);
+}
+.guide .sub-title {
+  margin: 8px 0 2px;
+}
+.guide .km .chip.num {
+  min-width: 2.6em;
+  justify-content: center;
+}
 .guide-head {
   display: flex;
   gap: 16px;
@@ -1307,3 +1319,9 @@ dl.glossary dd {
   white-space: nowrap;
   flex: 0 0 auto;
 }
+/* opening courses (Aperturas → Cursos) */
+.course-desc { margin: 0 0 10px; max-width: 70ch; }
+.course-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+.course-bar { flex: 1 1 160px; max-width: 360px; }
+.course-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.course-cta p { margin: 0; flex: 1 1 260px; }

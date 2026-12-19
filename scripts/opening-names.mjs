@@ -137,6 +137,9 @@ const FAMILIES = {
 // Whole-phrase translations for variation components.
 const PHRASES = {
   'Main Line': 'Línea principal',
+  'Accelerated London System': 'Sistema Londres Acelerado',
+  'London Defensive System': 'Sistema Londres Defensivo',
+  'London Defense': 'Defensa Londres',
   'Mainline': 'Línea principal',
   'Exchange Variation': 'Variante del Cambio',
   'Advance Variation': 'Variante del Avance',

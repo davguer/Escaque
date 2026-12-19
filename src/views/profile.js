@@ -9,7 +9,7 @@ import { CLASSES, CLASS_ORDER } from '../logic/classify.js'
 import { botAvatar, btn, tabs, seg, toast, confirmDialog, classIcon, modal } from '../ui/components.js'
 import { TAG_ES } from './coach.js'
 import { LEVEL_START, methodModal } from './home.js'
-import { LESSONS } from '../content/lessons.js'
+import { LESSONS, lessonsDone } from '../content/lessons.js'
 import { Board } from '../ui/board.js'
 import { runPlacement, placementResult, applyPlacement } from './placement.js'
 import { METHODS } from '../content/methods.js'
@@ -109,7 +109,7 @@ async function summary(area) {
       'div.grid.grid-3',
       { style: { marginTop: '14px' } },
       h('div.card.stat', h('span.v', String(p.puzzles.solved)), h('span.k', `problemas resueltos · mejor racha ${p.puzzles.bestStreak}`)),
-      h('div.card.stat', h('span.v', `${Object.values(p.lessons).filter((l) => l.done).length}/${LESSONS.length}`), h('span.k', 'lecciones completadas')),
+      h('div.card.stat', h('span.v', `${lessonsDone(p)}/${LESSONS.length}`), h('span.k', 'lecciones completadas')),
       h('div.card.stat', h('span.v', String(p.streak.best)), h('span.k', `días de racha récord (actual: ${p.streak.cur})`)),
     ),
   )

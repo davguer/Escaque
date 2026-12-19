@@ -28,7 +28,7 @@ fusionar en `main`) y como artifact de claude.ai. La app ya funciona: **no se re
   Si no hay bun: `npm i -g bun`.
 - Tests (Playwright con Chromium; `tests/pw.cjs` lo busca en el proyecto, en `npm root -g` o en `$PLAYWRIGHT`):
   `node tests/e2e-game.cjs`, `node tests/e2e-mate.cjs [local|db|dbhang]`, `node tests/e2e-drag.cjs`,
-  `node tests/e2e-fullscreen.cjs`, `node tests/e2e-flows.cjs [puzzles|lessons|openings|guides|analysis|placement|home|vision|practice d-…]`,
+  `node tests/e2e-fullscreen.cjs`, `node tests/e2e-flows.cjs [puzzles|lessons|openings|guides|londres|curso|analysis|placement|home|vision|practice d-…]`,
   `node tests/e2e-screens.cjs`, `node tests/validate-repertoire.mjs`, `node tests/check-repertoire-engine.mjs [id] [prof]`,
   `node tests/validate-lessons.mjs`, `node tests/validate-drills.mjs`, `node tests/validate-heisman.mjs [--fast]`,
   `node tests/e2e-book.cjs [h-…] [movil]` (ejercicios del libro de Heisman en Prácticas),
@@ -66,5 +66,6 @@ cambian. Usa como base la versión viva (consúltala antes). Si la sesión no pu
 - Notas de jugadas y textos con jugadas: SAN inglés para las piezas (`Nf3`, `…Bg7`); `coachText()` los muestra en la
   notación elegida. Los nombres de líneas usan letras españolas (C, A, T, D).
 - Líneas de repertorio nuevas: comprobadas con `check-repertoire-engine.mjs` (ninguna jugada propia pierde > 60 cp).
-- Prácticas: validar con `validate-drills.mjs`; lecciones con `validate-lessons.mjs`.
+- Prácticas: validar con `validate-drills.mjs`; lecciones con `validate-lessons.mjs` (también valida las de los cursos de
+  apertura, `src/content/lessons/londres.js`, que llevan `course` en vez de `step` y se ven en Aperturas → Cursos).
 - Sin dependencias en tiempo de ejecución fuera de lo permitido por la CSP del artifact (todo va dentro de la página).

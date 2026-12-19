@@ -7,7 +7,7 @@ import { store } from '../core/store.js'
 import { coachAvatar, btn, modal, botAvatar, progressBar, toast, miniBoard } from '../ui/components.js'
 import { recommendedBot } from './play.js'
 import { TAG_ES, openCoachChat, aiEnabled, COACH_NAME } from './coach.js'
-import { nextLesson, LESSONS, STEPS } from '../content/lessons.js'
+import { nextLesson, LESSONS, STEPS, lessonsDone } from '../content/lessons.js'
 import { ICONS } from '../ui/icons.js'
 import { inClaude } from '../core/caps.js'
 import { TIME_CONTROLS } from '../logic/session.js'
@@ -105,7 +105,7 @@ function render(view) {
         stat(p.ratings.bot.r, 'Elo contra bots', p.ratings.bot.n < 5 ? 'provisional' : null),
         stat(Math.round(p.ratings.puzzle.r), 'Táctica'),
         stat(p.streak.cur, p.streak.cur === 1 ? 'día de racha' : 'días de racha'),
-        stat(Object.values(p.lessons).filter((l) => l.done).length + '/' + LESSONS.length, 'lecciones'),
+        stat(lessonsDone(p) + '/' + LESSONS.length, 'lecciones'),
       ),
     ),
   )

@@ -12,6 +12,7 @@ import paso3 from './lessons/paso3.js'
 import paso4 from './lessons/paso4.js'
 import paso5 from './lessons/paso5.js'
 import paso6 from './lessons/paso6.js'
+import londres from './lessons/londres.js'
 
 
 export const STEPS = [
@@ -25,8 +26,35 @@ export const STEPS = [
 
 export const LESSONS = [...paso1, ...paso2, ...paso3, ...paso4, ...paso5, ...paso6]
 
+/** Opening courses: lessons with the same blocks, shown in Aperturas and kept out of the six steps. */
+export const COURSES = [
+  {
+    id: 'londres',
+    guide: 'g-londres',
+    title: 'Curso del Sistema Londres',
+    desc: 'Quince lecciones interactivas con las ideas de la apertura: la formación, las jugadas típicas, los planes del medio juego según la estructura, los golpes tácticos, las respuestas de las negras, las ideas con h4, el juego en el flanco de dama, las maniobras de la dama, los finales típicos, partidas modelo comentadas y los ejercicios del libro de de Prado.',
+    lessons: londres,
+  },
+]
+export const COURSE_LESSONS = COURSES.flatMap((c) => c.lessons)
+
 export function lessonById(id) {
-  return LESSONS.find((l) => l.id === id)
+  return LESSONS.find((l) => l.id === id) || COURSE_LESSONS.find((l) => l.id === id)
+}
+
+export const courseById = (id) => COURSES.find((c) => c.id === id) || null
+
+const isDone = (p, l) => !!(p.lessons[l.id] && p.lessons[l.id].done)
+
+/** Lessons of the six-step curriculum completed (courses not counted). */
+export const lessonsDone = (p) => LESSONS.filter((l) => isDone(p, l)).length
+
+/** Next lesson of a course: the first pending one after `afterId`, else the first pending one. */
+export function nextCourseLesson(course, afterId = null) {
+  const p = store.profile
+  const ls = course.lessons
+  const from = afterId ? ls.findIndex((l) => l.id === afterId) + 1 : 0
+  return ls.slice(from).find((l) => !isDone(p, l)) || ls.find((l) => !isDone(p, l) && l.id !== afterId) || null
 }
 
 /** Next lesson to study according to progress and starting step. */
